@@ -244,15 +244,15 @@
       el.btnPrayVoice.classList.remove('is-listening');
       el.btnPrayVoice.setAttribute('aria-pressed', 'false');
       el.prayVoiceText.innerHTML =
-        '<span class="zh">轻触开启语音倾诉（仅本地感应，绝不录音）</span>' +
-        '<span class="en">Tap for Voice Whisper (Local aura only, never recorded)</span>';
+        '<span class="zh">开启语音倾诉（仅本地感应，不录音）</span>' +
+        '<span class="en">Voice Whisper · Local aura only, never recorded</span>';
       el.prayOrbCore.style.transform = '';
     } else if (mode === 'gratitude') {
       el.btnGratitudeVoice.classList.remove('is-listening');
       el.btnGratitudeVoice.setAttribute('aria-pressed', 'false');
       el.gratitudeVoiceText.innerHTML =
-        '<span class="zh">轻触开启语音感恩（仅本地感应，绝不录音）</span>' +
-        '<span class="en">Tap for Voice Gratitude (Local aura only, never recorded)</span>';
+        '<span class="zh">开启语音感恩（仅本地感应，不录音）</span>' +
+        '<span class="en">Voice Gratitude · Local aura only, never recorded</span>';
       el.gratitudeOrbCore.style.transform = '';
     }
   }
@@ -537,11 +537,15 @@
     }
 
     launchAscendingOrb(startX, startY, theme, onComplete) {
+      const isPortrait = this.height > this.width;
+      const targetY = isPortrait
+        ? Math.max(120, Math.min(220, this.height * 0.22))
+        : Math.max(150, this.height * 0.36);
       this.ascendingOrb = {
         startX,
         startY,
         targetX: this.width * 0.5,
-        targetY: Math.max(150, this.height * 0.36),
+        targetY,
         startTime: performance.now(),
         duration: CONFIG.ASCENSION_DURATION_MS,
         theme,
