@@ -59,6 +59,7 @@ input,
 textarea {
   font-family: inherit;
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .is-hidden {
@@ -73,8 +74,19 @@ textarea {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 18%, #162447 0%, #090f1f 55%, #04070e 100%);
+  background: radial-gradient(ellipse at 50% 20%, #162447 0%, #090f1f 55%, #04070e 100%);
+  transition: background 1.2s ease;
   pointer-events: none;
+}
+
+body[data-scene="pray-input"] .backdrop-stage,
+body[data-scene="pray-confirm"] .backdrop-stage {
+  background: radial-gradient(ellipse at 50% 22%, #0f2c4c 0%, #071426 52%, #040914 100%);
+}
+
+body[data-scene="gratitude-input"] .backdrop-stage,
+body[data-scene="gratitude-confirm"] .backdrop-stage {
+  background: radial-gradient(ellipse at 50% 22%, #4f2818 0%, #24110b 52%, #110806 100%);
 }
 
 .backdrop-layer {
@@ -1658,15 +1670,18 @@ body[data-scene="gratitude-confirm"] .halo-aura-cool {
 
 .modal-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
   color: var(--text-muted);
+  font-size: 1rem;
   cursor: pointer;
+  display: grid;
+  place-items: center;
   transition: color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -1809,47 +1824,597 @@ body[data-scene="gratitude-confirm"] .halo-aura-cool {
 }
 
 /* ==========================================================================
-   RESPONSIVE ADJUSTMENTS (Mobile & Short Viewports)
+   PORTRAIT MOBILE DOME FRAMING (Shows full semicircle of celestials, zero side crop!)
+   ========================================================================== */
+@media (max-aspect-ratio: 1/1) {
+  .backdrop-layer {
+    inset: auto;
+    top: calc(36px + env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    height: calc(108vw * 0.5625);
+    min-height: 215px;
+    background-size: 108% auto;
+    background-position: center top;
+    transform: none;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.92) 9%,
+      #000 18%,
+      #000 72%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.92) 9%,
+      #000 18%,
+      #000 72%,
+      transparent 100%
+    );
+  }
+
+  .backdrop-layer.is-active {
+    transform: none;
+  }
+
+  body[data-scene="pray-confirm"] .backdrop-pray,
+  body[data-scene="gratitude-confirm"] .backdrop-gratitude,
+  body.is-ascending .backdrop-layer.is-active {
+    transform: none;
+    filter: brightness(1.12) saturate(1.12);
+  }
+
+  .backdrop-cover {
+    background-image: url('assets/cover-dome.jpg');
+  }
+
+  .backdrop-pray {
+    background-image: url('assets/pray-dome.jpg');
+  }
+
+  .backdrop-gratitude {
+    background-image: url('assets/gratitude-dome.jpg');
+  }
+
+  .backdrop-vignette {
+    background: linear-gradient(
+      to bottom,
+      rgba(5, 8, 16, 0.35) 0%,
+      rgba(5, 8, 16, 0.04) 24%,
+      rgba(5, 8, 16, 0.22) 55%,
+      rgba(5, 8, 16, 0.72) 100%
+    );
+  }
+
+  .dome-halo-svg {
+    opacity: 0.55;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS (Mobile Phones & Narrow Viewports)
    ========================================================================== */
 @media (max-width: 780px) {
   .top-hud {
-    padding: 14px 14px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+    background: linear-gradient(
+      to bottom,
+      rgba(5, 8, 16, 0.82) 0%,
+      rgba(5, 8, 16, 0.42) 68%,
+      rgba(5, 8, 16, 0) 100%
+    );
   }
 
   .hud-btn {
-    padding: 7px 12px;
+    padding: 6px 12px;
+    gap: 7px;
+  }
+
+  .bilingual-inline .zh {
+    font-size: 0.76rem;
+  }
+
+  .bilingual-inline .en {
+    font-size: 0.68rem;
+  }
+
+  /* Flex-start prevents flexbox top-clipping under fixed HUD on short screens */
+  .screen {
+    justify-content: flex-start;
+    padding: calc(64px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  /* Screen 0: Opening Prologue — fits cleanly on 1 mobile screen, no 1-char orphans */
+  .intro-content {
+    margin: auto 0;
+    padding: 6px 2px;
+  }
+
+  .intro-crest {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 20px;
+  }
+
+  .intro-lines {
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .intro-line .zh {
+    font-size: clamp(1.04rem, 4.3vw, 1.24rem);
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    text-wrap: balance;
+    margin-bottom: 4px;
+  }
+
+  .intro-line .en {
+    font-size: 0.9rem;
+    line-height: 1.38;
+    text-wrap: balance;
+  }
+
+  .intro-hint {
+    margin-top: 14px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .intro-hint .sep {
+    display: none;
+  }
+
+  .intro-hint .en {
+    font-size: 0.82rem;
+  }
+
+  /* Screen 1: Home Cover — upper dome peeks cleanly, both portals fit above fold */
+  .screen-home {
+    justify-content: flex-start;
+    padding-top: calc(62px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .home-shell {
+    min-height: calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .hero-block {
+    margin-top: 0;
+    padding-top: clamp(44px, 11vh, 104px);
+    margin-bottom: 2px;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .hero-eyebrow .zh {
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+  }
+
+  .hero-eyebrow .en {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+
+  .hero-title {
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+
+  .hero-title .zh {
+    font-size: clamp(2rem, 8.8vw, 2.5rem);
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+  }
+
+  .hero-title .en {
+    font-size: 0.86rem;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+  }
+
+  .hero-subtitle .zh {
+    font-size: 0.86rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hero-subtitle .en {
+    font-size: 0.84rem;
   }
 
   .portal-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
+    margin: 4px 0 2px;
   }
 
   .portal-card {
-    min-height: 185px;
-    padding: 22px 20px 18px;
+    min-height: auto;
+    padding: 15px 16px 13px;
+    border-radius: 18px;
+  }
+
+  .portal-head {
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .portal-emblem {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+
+  .portal-titles .zh {
+    font-size: 1.18rem;
+    letter-spacing: 0.12em;
+  }
+
+  .portal-titles .en {
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+  }
+
+  .portal-desc {
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+
+  .portal-desc .zh {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .portal-desc .en {
+    font-size: 0.82rem;
+    line-height: 1.32;
   }
 
   .portal-meta {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    gap: 8px;
+  }
+
+  .counter-badge .zh {
+    font-size: 0.76rem;
+  }
+
+  .counter-badge .en {
+    font-size: 0.74rem;
   }
 
   .portal-cta {
-    align-items: flex-start;
+    align-items: flex-end;
   }
 
-  .screen {
-    padding: 68px 16px 22px;
+  .portal-cta .zh {
+    font-size: 0.8rem;
   }
 
-  .confirm-card {
-    padding: 22px 18px 20px;
+  .portal-cta .en {
+    font-size: 0.72rem;
+  }
+
+  .home-footer {
+    gap: 8px 14px;
+    padding-top: 4px;
+  }
+
+  .attribution .zh {
+    font-size: 0.72rem;
+  }
+
+  .attribution .en {
+    font-size: 0.7rem;
+  }
+
+  .keeper-link {
+    padding: 4px 12px;
+  }
+
+  /* Screens 2 & 4: Ritual Input — fits cleanly on 1 mobile screen, zero HUD overlap */
+  .ritual-shell {
+    margin: auto 0;
+    gap: 11px;
+    padding: 2px 0 4px;
+  }
+
+  .ritual-eyebrow {
+    margin-bottom: 4px;
+  }
+
+  .ritual-eyebrow .zh {
+    font-size: 0.74rem;
+    letter-spacing: 0.2em;
+  }
+
+  .ritual-eyebrow .en {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+
+  .ritual-title {
+    margin-bottom: 6px;
+  }
+
+  .ritual-title .zh {
+    font-size: 1.62rem;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em;
+  }
+
+  .ritual-title .en {
+    font-size: 0.86rem;
+    letter-spacing: 0.18em;
+  }
+
+  .ritual-lead {
+    gap: 2px;
+  }
+
+  .ritual-lead .zh {
+    font-size: 0.82rem;
+    line-height: 1.52;
+    text-wrap: balance;
+  }
+
+  .ritual-lead .en {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .letter-panel {
+    padding: 12px 13px 10px;
+  }
+
+  .letter-label-row {
+    margin-bottom: 7px;
+  }
+
+  .letter-label .zh {
+    font-size: 0.8rem;
+  }
+
+  .letter-label .en {
+    font-size: 0.74rem;
+  }
+
+  .glass-textarea {
+    min-height: 78px;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .glass-textarea::placeholder {
+    font-size: 0.84rem;
+  }
+
+  .voice-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+
+  .voice-mic-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .voice-text .zh {
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+  }
+
+  .voice-text .en {
+    font-size: 0.76rem;
+  }
+
+  .orb-zone {
+    gap: 8px;
+    margin-top: 2px;
   }
 
   .orb-btn {
-    width: 104px;
-    height: 104px;
+    width: 92px;
+    height: 92px;
+  }
+
+  .orb-core .zh {
+    font-size: 0.88rem;
+  }
+
+  .orb-core .en {
+    font-size: 0.78rem;
+  }
+
+  .orb-caption .zh {
+    font-size: 0.78rem;
+    text-wrap: balance;
+  }
+
+  .orb-caption .en {
+    font-size: 0.76rem;
+    text-wrap: balance;
+  }
+
+  /* Screens 3 & 5: Confirmation Domes — unobstructed upper celestial panorama + zero cut-off */
+  .screen-confirm {
+    justify-content: flex-start;
+    padding-top: calc(64px + env(safe-area-inset-top));
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .confirm-shell {
+    min-height: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .confirm-sky-window {
+    min-height: 185px;
+    align-items: flex-end;
+    padding-top: 0;
+    padding-bottom: 2px;
+  }
+
+  .celestial-presence-tag {
+    padding: 6px 16px;
+  }
+
+  .celestial-presence-tag .zh {
+    font-size: 0.76rem;
+    letter-spacing: 0.18em;
+  }
+
+  .celestial-presence-tag .en {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+  }
+
+  .confirm-card {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+
+  .confirm-badge {
+    margin-bottom: 6px;
+    font-size: 0.76rem;
+  }
+
+  .confirm-title {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .confirm-title .zh {
+    font-size: 1.24rem;
+    letter-spacing: 0.08em;
+    text-wrap: balance;
+  }
+
+  .confirm-title .en {
+    font-size: 0.94rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .confirm-body {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .confirm-body .zh {
+    font-size: 0.84rem;
+    line-height: 1.56;
+    text-wrap: balance;
+  }
+
+  .confirm-body .en {
+    font-size: 0.84rem;
+    line-height: 1.38;
+    text-wrap: balance;
+  }
+
+  .confirm-counter {
+    padding: 6px 14px;
+    margin-bottom: 14px;
+  }
+
+  .confirm-counter .zh {
+    font-size: 0.78rem;
+  }
+
+  .confirm-counter .en {
+    font-size: 0.76rem;
+  }
+
+  .confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .confirm-actions .primary-pill,
+  .confirm-actions .ghost-pill {
+    width: 100%;
+    padding: 10px 8px;
+  }
+
+  .confirm-actions .zh {
+    font-size: 0.88rem;
+    letter-spacing: 0.1em;
+  }
+
+  .confirm-actions .en {
+    font-size: 0.76rem;
+  }
+
+  /* Ascension caption on mobile */
+  .ascension-overlay {
+    padding: 0 16px 16vh;
+  }
+
+  .ascension-caption {
+    padding: 12px 18px;
+    border-radius: 18px;
+  }
+
+  .ascension-caption .zh {
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+  }
+
+  .ascension-caption .en {
+    font-size: 0.84rem;
+  }
+
+  /* Private Mailbox Modal on mobile */
+  .modal-card {
+    padding: 24px 18px 20px;
+    max-height: 88dvh;
+    overflow-y: auto;
+  }
+
+  .modal-desc .zh,
+  .modal-desc .en {
+    text-wrap: balance;
+  }
+
+  .form-field input,
+  .form-field textarea {
+    font-size: 16px;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .modal-actions .primary-pill,
+  .modal-actions .ghost-pill {
+    width: 100%;
+    padding: 11px 18px;
   }
 }
 
